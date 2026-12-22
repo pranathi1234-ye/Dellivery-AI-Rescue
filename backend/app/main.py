@@ -4,6 +4,7 @@ import uuid
 import logging
 import time
 import hmac
+from collections import deque
 from threading import Lock
 from datetime import datetime, timezone
 from typing import Any
@@ -64,6 +65,10 @@ _ndr_lock = Lock()
 
 # Process-local TMS clients; conversation state itself is persisted below.
 conversations: dict[str, dict[str, Any]] = {}
+_login_attempts: dict[str, deque[float]] = {}
+_login_attempts_lock = Lock()
+_login_limit = 5
+_login_window_seconds = 300
 
 
 @app.on_event("startup")
@@ -276,8 +281,7 @@ def process_customer_message(conversation_id: str, text: str):
             }
 
             logger.info(
-                "Submitting delivery reattempt to TMS | AWB=%s",
-                awb
+                "Submitting delivery reattempt to TMS."
             )
 
             result = client.write(
@@ -297,8 +301,7 @@ def process_customer_message(conversation_id: str, text: str):
             )
 
             logger.info(
-                "Delivery reattempt successfully submitted | AWB=%s",
-                awb
+                "Delivery reattempt successfully submitted."
             )
 
         # ------------------------------------------
@@ -352,8 +355,7 @@ def process_customer_message(conversation_id: str, text: str):
             }
 
             logger.info(
-                "Submitting address update to TMS | AWB=%s",
-                awb
+                "Submitting address update to TMS."
             )
 
             logger.info(
@@ -379,8 +381,7 @@ def process_customer_message(conversation_id: str, text: str):
             )
 
             logger.info(
-                "Address update successfully submitted | AWB=%s",
-                awb
+                "Address update successfully submitted."
             )
 
         # ------------------------------------------
@@ -531,7 +532,29 @@ def get_config():
 @app.post("/api/operator/login")
 def operator_login(data: OperatorLoginRequest, request: Request):
     expected = os.getenv("ADMIN_API_KEY", "")
-    if not expected or not hmac.compare_digest(data.api_key, expected):
+    if not expected:
+        raise HTTPException(status_code=503, detail="Admin API is not configured.")
+
+    client = request.client
+    client_key = client.host if client else "unknown"
+    now = time.monotonic()
+    with _login_attempts_lock:
+        attempts = _login_attempts.setdefault(client_key, deque())
+        while attempts and now - attempts[0] >= _login_window_seconds:
+            attempts.popleft()
+        if len(attempts) >= _login_limit:
+            raise HTTPException(
+                status_code=429,
+                detail="Too many operator sign-in attempts. Try again later.",
+                headers={"Retry-After": str(_login_window_seconds)},
+            )
+        authenticated = hmac.compare_digest(data.api_key, expected)
+        if authenticated:
+            _login_attempts.pop(client_key, None)
+        else:
+            attempts.append(now)
+
+    if not authenticated:
         raise HTTPException(status_code=401, detail="Invalid operator credentials.")
     request.session["operator"] = True
     return {"authenticated": True}

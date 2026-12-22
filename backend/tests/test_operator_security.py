@@ -10,6 +10,25 @@ def request_with_session():
     return Request(scope)
 
 class OperatorSecurityTests(unittest.TestCase):
+    def test_login_failures_are_rate_limited(self):
+        os.environ["ADMIN_API_KEY"] = "t" * 32
+        request = request_with_session()
+        request.scope["client"] = ("test-client", 1234)
+        operator_login_module = __import__("app.main", fromlist=["_login_attempts"])
+        operator_login_module._login_attempts.clear()
+        try:
+            for _ in range(5):
+                with self.assertRaises(HTTPException) as error:
+                    operator_login(OperatorLoginRequest(api_key="x" * 32), request)
+                self.assertEqual(error.exception.status_code, 401)
+            with self.assertRaises(HTTPException) as error:
+                operator_login(OperatorLoginRequest(api_key="x" * 32), request)
+            self.assertEqual(error.exception.status_code, 429)
+            self.assertEqual(error.exception.headers["Retry-After"], "300")
+        finally:
+            operator_login_module._login_attempts.clear()
+            os.environ.pop("ADMIN_API_KEY", None)
+
     def test_login_and_admin_guard(self):
         os.environ["ADMIN_API_KEY"]="t"*32
         request=request_with_session()

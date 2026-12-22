@@ -62,8 +62,18 @@ class BrandConfiguration(Base):
 
 def make_engine(url: str | None = None):
     url = url or os.getenv("DATABASE_URL", "sqlite:///./dellivery_rescue.db")
+    url = normalize_database_url(url)
     kwargs = {"check_same_thread": False} if url.startswith("sqlite") else {}
     return create_engine(url, connect_args=kwargs, pool_pre_ping=True)
+
+
+def normalize_database_url(url: str) -> str:
+    """Use the installed psycopg 3 driver for PostgreSQL SQLAlchemy URLs."""
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgres://")
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url.removeprefix("postgresql://")
+    return url
 
 
 engine = make_engine()

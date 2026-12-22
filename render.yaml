@@ -1,4 +1,4 @@
-﻿services:
+services:
   - type: web
     name: dellivery-ai-rescue-api
     runtime: python
@@ -6,3 +6,20 @@
     buildCommand: pip install -r requirements.txt
     startCommand: alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT
     healthCheckPath: /health
+    envVars:
+      # Create a managed Render PostgreSQL database and provide its internal URL.
+      - key: DATABASE_URL
+        sync: false
+      - key: TMS_BASE_URL
+        value: https://d2fx6o52qv8n2b.cloudfront.net
+      - key: TMS_API_KEY
+        sync: false
+      - key: ADMIN_API_KEY
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: ENVIRONMENT
+        value: production
+      # Set this to the exact deployed Vercel origin after its first deployment.
+      - key: CORS_ORIGINS
+        sync: false
