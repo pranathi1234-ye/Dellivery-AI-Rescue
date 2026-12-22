@@ -161,15 +161,26 @@ function App() {
     setError("");
 
     try {
-      const [shipmentData, conversationData] = await Promise.all([
-      apiRequest("/api/ndr"),
+      const [shipmentResult, conversationResult] = await Promise.allSettled([
+        apiRequest("/api/ndr"),
         apiRequest("/api/conversations")
       ]);
 
-      setShipments(Array.isArray(shipmentData.items) ? shipmentData.items : []);
-      setConversations(
-        Array.isArray(conversationData.items) ? conversationData.items : []
-      );
+      if (shipmentResult.status === "fulfilled") {
+        setShipments(Array.isArray(shipmentResult.value.items) ? shipmentResult.value.items : []);
+      } else {
+        setShipments([]);
+        setError(shipmentResult.reason.message || "Unable to load shipments.");
+      }
+
+      if (conversationResult.status === "fulfilled") {
+        setConversations(Array.isArray(conversationResult.value.items) ? conversationResult.value.items : []);
+      } else {
+        setConversations([]);
+        if (shipmentResult.status === "fulfilled") {
+          setError(conversationResult.reason.message || "Unable to load conversations.");
+        }
+      }
     } catch (err) {
       setError(err.message || "Unable to connect to the backend.");
     } finally {
@@ -209,7 +220,11 @@ function App() {
     try {
       const result = await apiRequest(`/api/conversations/${conversation.conversation_id}`);
       setSelectedConversation({ ...conversation, events: result.events || [] });
-      setMessages((result.messages || []).map((message, index) => ({ id: `${conversation.conversation_id}-${index}`, text: message.text, sender: message.sender === "customer" ? "customer" : "ai" })));
+      setMessages((result.messages || []).map((message, index) => ({
+        id: `${conversation.conversation_id}-${index}`,
+        text: message.text,
+        sender: message.sender === "customer" ? "customer" : message.sender === "operator" ? "operator" : "ai"
+      })));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -275,7 +290,8 @@ function App() {
       const result = await apiRequest(`/api/conversations/${selectedConversation.conversation_id}/takeover`, {
         method: "POST", body: JSON.stringify({ enabled })
       });
-      setSelectedConversation((previous) => ({ ...previous, status: result.status }));
+      const details = await apiRequest(`/api/conversations/${selectedConversation.conversation_id}`);
+      setSelectedConversation((previous) => ({ ...previous, status: result.status, events: details.events || previous.events }));
       await refreshConversations();
     } catch (err) { setError(err.message || "Unable to update conversation assignment."); }
   };
@@ -305,6 +321,7 @@ function App() {
           body: JSON.stringify({ text })
         }
       );
+      const details = await apiRequest(`/api/conversations/${conversationId}`);
 
       const replies = (result.messages || []).map((message, index) => ({
         id: `ai-${Date.now()}-${index}`,
@@ -316,7 +333,8 @@ function App() {
 
       setSelectedConversation((previous) => ({
         ...previous,
-        status: result.status || previous.status
+        status: result.status || previous.status,
+        events: details.events || previous.events
       }));
 
       await refreshConversations();
@@ -660,7 +678,7 @@ function App() {
                         >
                           <div className="message-bubble">
                             <p>{message.text}</p>
-                            <small>{message.sender === "customer" ? "Customer" : "AI Assistant"}</small>
+                            <small>{message.sender === "customer" ? "Customer" : message.sender === "operator" ? "Operator" : "AI Assistant"}</small>
                           </div>
                         </div>
                       ))

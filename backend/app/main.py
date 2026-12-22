@@ -74,7 +74,7 @@ def startup_database():
             events = db.query(EventRecord).filter_by(conversation_id=row.id).order_by(EventRecord.id).all()
             messages = db.query(MessageRecord).filter_by(conversation_id=row.id).order_by(MessageRecord.id).all()
             row.state["messages"] = [{"sender": m.sender, "text": m.text} for m in messages]
-            conversations[row.id] = {"conversation": row.state, "client": TMSClient(), "awb": row.awb,
+            conversations[row.id] = {"conversation_id": row.id, "conversation": row.state, "client": TMSClient(), "awb": row.awb,
                 "ndr": row.ndr, "created_at": row.created_at.isoformat(), "updated_at": row.updated_at.isoformat(),
                 "status": row.status, "events": [{"type": e.event_type, "description": e.description,
                 "timestamp": e.created_at.isoformat()} for e in events]}
@@ -654,7 +654,7 @@ def get_conversation_detail(conversation_id: str):
         "awb": session["awb"],
         "status": session["status"],
         "messages": [
-            {"text": message["text"]}
+            {"text": message["text"], "sender": message.get("sender", "agent")}
             for message in session["conversation"].get("messages", [])
         ],
         "events": session.get("events", [])
