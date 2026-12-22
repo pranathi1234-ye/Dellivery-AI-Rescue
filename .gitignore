@@ -10,3 +10,6 @@ dist/
 *.sqlite
 *.sqlite3
 .pytest_cache/
+.vercel
+.env*
+!.env.example
