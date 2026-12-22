@@ -76,9 +76,9 @@ async function apiRequest(path, options = {}) {
   const body = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(
-      body.detail || `Request failed with status ${response.status}`
-    );
+    const error = new Error(body.detail || `Request failed with status ${response.status}`);
+    error.backendReachable = true;
+    throw error;
   }
 
   return body;
@@ -125,6 +125,7 @@ function App() {
   const [searchText, setSearchText] = useState("");
   const [filter, setFilter] = useState("all");
   const [loading, setLoading] = useState(true);
+  const [backendConnected, setBackendConnected] = useState(false);
   const [chatLoading, setChatLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
@@ -165,6 +166,9 @@ function App() {
         apiRequest("/api/ndr"),
         apiRequest("/api/conversations")
       ]);
+      setBackendConnected([shipmentResult, conversationResult].some((result) =>
+        result.status === "fulfilled" || result.reason?.backendReachable
+      ));
 
       if (shipmentResult.status === "fulfilled") {
         setShipments(Array.isArray(shipmentResult.value.items) ? shipmentResult.value.items : []);
@@ -458,7 +462,7 @@ function App() {
           </div>
           <div className="connection-status">
             <span className="live-dot" />
-            {loading ? "Connecting..." : error ? "Connection issue" : "Backend connected"}
+            {loading ? "Connecting..." : backendConnected ? "Backend connected" : "Backend unavailable"}
           </div>
         </div>
 
