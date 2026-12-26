@@ -1,4 +1,4 @@
-# 🚚 Dellivery AI Rescue
+#  Dellivery AI Rescue
 
 ### AI-Powered Non-Delivery Report (NDR) Recovery Platform
 
