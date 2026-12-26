@@ -1,10 +1,13 @@
 # Dellivery AI Rescue
 
+
 ### AI-Powered Non-Delivery Report (NDR) Recovery Platform
 
-\<p align="center">   \<strong>Transforming failed deliveries into successful delivery opportunities.\</strong> \</p>
+**Transforming failed deliveries into successful delivery opportunities.**
 
-\<p align="center">    \<a href="[https://dellivery-ai-rescue-ves1.vercel.app/](https://dellivery-ai-rescue-ves1.vercel.app/)">\<strong>LIVE DEMO – OPEN PROJECT\</strong>\</a>   \&nbsp; | \&nbsp;    \<a href="[https://github.com/pranathi1234-ye/Dellivery-AI-Rescue](https://github.com/pranathi1234-ye/Dellivery-AI-Rescue)">GitHub Repository\</a> \</p>
+**[OPEN LIVE PROJECT](https://dellivery-ai-rescue-ves1.vercel.app/)**
+
+[View Source Code](https://github.com/pranathi1234-ye/Dellivery-AI-Rescue)
 
 ---
 
