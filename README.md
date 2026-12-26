@@ -7,7 +7,6 @@
 
 **[OPEN LIVE PROJECT](https://dellivery-ai-rescue-ves1.vercel.app/)**
 
-[View Source Code](https://github.com/pranathi1234-ye/Dellivery-AI-Rescue)
 
 ---
 
