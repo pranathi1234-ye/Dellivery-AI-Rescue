@@ -1,55 +1,48 @@
-#  Dellivery AI Rescue
+# Dellivery AI Rescue
 
 ### AI-Powered Non-Delivery Report (NDR) Recovery Platform
 
-🚀 **[OPEN LIVE PROJECT – Dellivery AI Rescue](https://dellivery-ai-rescue-ves1.vercel.app/)**
+\<p align="center">   \<strong>Transforming failed deliveries into successful delivery opportunities.\</strong> \</p>
 
-An intelligent delivery recovery platform designed to help logistics teams reduce failed deliveries through automated customer conversations, shipment monitoring, and operational analytics.
-
-Dellivery AI Rescue transforms failed delivery attempts into recovery opportunities through customer-friendly conversations and intelligent delivery management workflows.
+\<p align="center">    \<a href="[https://dellivery-ai-rescue-ves1.vercel.app/](https://dellivery-ai-rescue-ves1.vercel.app/)">\<strong>LIVE DEMO – OPEN PROJECT\</strong>\</a>   \&nbsp; | \&nbsp;    \<a href="[https://github.com/pranathi1234-ye/Dellivery-AI-Rescue](https://github.com/pranathi1234-ye/Dellivery-AI-Rescue)">GitHub Repository\</a> \</p>
 
 ---
 
-## Features
+## Overview
 
-- Real-time NDR shipment monitoring
-- AI-powered customer conversations
-- Delivery reattempt scheduling
-- Address correction workflow
-- Operator takeover and management
-- Analytics and visual dashboard
-- Multilingual support (English, Hindi, Tamil)
-- Dellivery TMS API integration
+**Dellivery AI Rescue** is a delivery recovery and operations management platform designed to help logistics teams handle failed delivery attempts efficiently.
 
+The platform provides a centralized dashboard to monitor Non-Delivery Reports (NDRs), manage customer conversations, coordinate delivery reattempts, and analyze delivery failure patterns.
 
-## 📊 Dashboard Overview
+It combines a React frontend with a FastAPI backend and integrates with the Dellivery Transportation Management System (TMS).
 
-The dashboard provides:
+## Key Features
 
-- Total NDR shipments
-- Open delivery exceptions
-- Customer conversations
-- Resolved cases
-- NDR reason overview
-- Quick operational actions
-- Recent shipment records
+- **NDR Monitoring:** Track failed deliveries and shipment exceptions.
+- **Customer Conversations:** Manage customer interactions through a WhatsApp-style chat interface.
+- **Delivery Reattempts:** Collect customer preferences for another delivery attempt.
+- **Address Correction:** Support delivery address correction workflows.
+- **Operator Management:** Allow operators to monitor and take over conversations.
+- **Analytics Dashboard:** Visualize delivery failures and recovery insights.
+- **Multilingual Support:** Support English, Hindi, and Tamil conversations.
+- **TMS Integration:** Retrieve shipment information through the Dellivery TMS API.
 
-## 🛠️ Technology Stack
+## Technology Stack
 
-| Component | Technologies |
-|---|---|
-| Frontend | React, JavaScript, Vite |
-| UI & Charts | Recharts, Lucide React, CSS |
-| Backend | Python, FastAPI |
-| Database | SQLite, PostgreSQL |
-| ORM | SQLAlchemy |
-| Migrations | Alembic |
-| API Integration | Dellivery TMS API |
-| Frontend Deployment | Vercel |
-| Backend Deployment | Render |
-| Version Control | Git, GitHub |
+| Layer               | Technologies                |
+| ------------------- | --------------------------- |
+| Frontend            | React, JavaScript, Vite     |
+| UI and Charts       | CSS, Recharts, Lucide React |
+| Backend             | Python, FastAPI             |
+| Database            | SQLite, PostgreSQL          |
+| ORM                 | SQLAlchemy                  |
+| Database Migrations | Alembic                     |
+| API Integration     | Dellivery TMS API           |
+| Frontend Hosting    | Vercel                      |
+| Backend Hosting     | Render                      |
+| Version Control     | Git, GitHub                 |
 
-## 📁 Project Structure
+## Project Structure
 
 ```text
 Dellivery-AI-Rescue/
@@ -79,7 +72,15 @@ Dellivery-AI-Rescue/
 └── README.md
 ```
 
-## ⚙️ Run Locally
+## Getting Started
+
+Follow these instructions to run the project locally.
+
+### Prerequisites
+
+- Python 3.12 or later
+- Node.js and npm
+- Git
 
 ### 1. Clone the Repository
 
@@ -91,7 +92,7 @@ cd Dellivery-AI-Rescue
 
 ### 2. Backend Setup
 
-Open a terminal:
+Open a terminal and run:
 
 ```powershell
 cd backend
@@ -113,23 +114,19 @@ Run database migrations:
 alembic upgrade head
 ```
 
-Start the FastAPI server:
+Start the backend server:
 
 ```powershell
 uvicorn app.main:app --reload
 ```
 
-Backend API:
+Backend URL: `http://127.0.0.1:8000`
 
-`http://127.0.0.1:8000`
-
-API documentation:
-
-`http://127.0.0.1:8000/docs`
+API documentation: `http://127.0.0.1:8000/docs`
 
 ### 3. Frontend Setup
 
-Open another terminal:
+Open a second terminal:
 
 ```powershell
 cd frontend
@@ -139,13 +136,13 @@ npm install
 Copy-Item .env.example .env.local
 ```
 
-Configure the API URL in `.env.local`:
+Configure the backend URL in `.env.local`:
 
 ```env
 VITE_API_BASE_URL=http://127.0.0.1:8000
 ```
 
-Start the React application:
+Start the frontend:
 
 ```powershell
 npm run dev
@@ -157,31 +154,29 @@ Open the application:
 
 ## Environment Variables
 
-Configure the following variables in the backend environment:
+The backend requires the following configuration:
 
-- `TMS_BASE_URL`
-- `TMS_API_KEY`
-- `DATABASE_URL`
-- `CORS_ORIGINS`
-- `ADMIN_API_KEY`
-- `SESSION_SECRET`
-- `ENVIRONMENT`
+| Variable         | Purpose                  |
+| ---------------- | ------------------------ |
+| `TMS_BASE_URL`   | TMS API base URL         |
+| `TMS_API_KEY`    | TMS authentication       |
+| `DATABASE_URL`   | Database connection      |
+| `CORS_ORIGINS`   | Allowed frontend origins |
+| `ADMIN_API_KEY`  | Operator authentication  |
+| `SESSION_SECRET` | Session security         |
+| `ENVIRONMENT`    | Application environment  |
 
-For production, configure these values securely through your hosting provider.
-
-**Never commit `.env` files, API keys, passwords, database credentials, or private access tokens to GitHub.**
-
-The frontend uses the public configuration variable:
+The frontend uses:
 
 `VITE_API_BASE_URL`
 
-Never put private credentials in frontend environment variables.
+**Security:** Keep API keys, database credentials, passwords, and secret configuration files private. Never commit `.env` files to GitHub.
 
-##  Testing
+## Testing
 
 ### Backend Tests
 
-From the backend directory:
+Run from the `backend` directory:
 
 ```powershell
 .\venv\Scripts\python.exe -m unittest discover -s tests -v
@@ -189,46 +184,40 @@ From the backend directory:
 
 ### Frontend Build
 
-From the frontend directory:
+Run from the `frontend` directory:
 
 ```powershell
 npm run build
 ```
 
-### Frontend Lint
-
-```powershell
-npm run lint
-```
-
 ## Deployment
 
-The application uses:
+The application uses the following deployment architecture:
 
 - **Frontend:** Vercel
 - **Backend:** Render
 - **Database:** PostgreSQL
 
-The frontend communicates with the backend through the configured API URL.
+The frontend communicates with the FastAPI backend through `VITE_API_BASE_URL`.
 
-##  Important Notes
+## Important Notes
 
 - The customer chat is a WhatsApp-style browser simulation, not a direct WhatsApp Business integration.
 - Automated TMS behavior is mocked in tests.
 - Live sandbox TMS write behavior is not claimed as verified.
-- Production deployment requires secure environment variables and database configuration.
 
 ## Author
 
 **Pranathi Yeruva**
 
-B.Tech – Information Technology
-
 GitHub: [@pranathi1234-ye](https://github.com/pranathi1234-ye)
 
 ---
 
-###  Explore the Project
+## Live Project
 
-**[ Click Here to Open Dellivery AI Rescue](https://dellivery-ai-rescue-ves1.vercel.app/)**
-
+\<p align="center">
+&#x20;  \<strong>Explore Dellivery AI Rescue\</strong>
+&#x20; \<br/>\<br/>
+&#x20; \<a href="[https://dellivery-ai-rescue-ves1.vercel.app/](https://dellivery-ai-rescue-ves1.vercel.app/)">\<strong>OPEN LIVE DEMO →\</strong>\</a>
+\</p>
